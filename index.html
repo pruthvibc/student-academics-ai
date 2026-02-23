@@ -1,0 +1,2227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Performance Prediction System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3f37c9;
+            --accent-color: #f72585;
+            --success-color: #06ffa5;
+            --warning-color: #ffbe0b;
+            --danger-color: #fb5607;
+            --dark-color: #2b2d42;
+            --light-color: #f8f9fa;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fb;
+            color: var(--dark-color);
+            overflow-x: hidden;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: 250px;
+            background-color: var(--primary-color);
+            z-index: 1000;
+            transition: all 0.3s ease;
+            overflow-y: auto;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-header h3 {
+            color: white;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .sidebar-header p {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+        }
+
+        .sidebar-nav {
+            padding: 20px 0;
+        }
+
+        .sidebar-nav .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar-nav .nav-link:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .sidebar-nav .nav-link.active {
+            background-color: rgba(255, 255, 255, 0.15);
+            color: white;
+            border-left-color: var(--accent-color);
+        }
+
+        .sidebar-nav .nav-link i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .main-content {
+            margin-left: 250px;
+            padding: 20px;
+            min-height: 100vh;
+            transition: all 0.3s ease;
+        }
+
+        .top-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .top-header h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+
+        .top-header .user-info {
+            display: flex;
+            align-items: center;
+        }
+
+        .top-header .user-info img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+
+        .card {
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            border: none;
+            margin-bottom: 20px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-header {
+            background-color: white;
+            border-bottom: 1px solid #f0f0f0;
+            padding: 15px 20px;
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .stat-card i {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: var(--primary-color);
+        }
+
+        .stat-card h3 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+            color: var(--dark-color);
+        }
+
+        .stat-card p {
+            color: #6c757d;
+            margin: 0;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--secondary-color);
+            border-color: var(--secondary-color);
+        }
+
+        .btn-accent {
+            background-color: var(--accent-color);
+            border-color: var(--accent-color);
+            color: white;
+        }
+
+        .btn-accent:hover {
+            background-color: #e6197a;
+            border-color: #e6197a;
+            color: white;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(67, 97, 238, 0.25);
+        }
+
+        .model-card {
+            padding: 15px;
+            border-radius: 8px;
+            background-color: white;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            transition: all 0.2s ease;
+        }
+
+        .model-card:hover {
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .model-card h5 {
+            margin-bottom: 10px;
+            color: var(--dark-color);
+        }
+
+        .model-card .model-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+
+        .model-card .model-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .performance-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .high-performance {
+            background-color: var(--success-color);
+        }
+
+        .medium-performance {
+            background-color: var(--warning-color);
+        }
+
+        .low-performance {
+            background-color: var(--danger-color);
+        }
+
+        .suggestion-card {
+            background-color: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .suggestion-card h6 {
+            margin-bottom: 10px;
+            color: var(--dark-color);
+        }
+
+        .suggestion-card ul {
+            margin-bottom: 0;
+            padding-left: 20px;
+        }
+
+        .suggestion-card li {
+            margin-bottom: 5px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-bottom: 20px;
+        }
+
+        .file-upload-area {
+            border: 2px dashed #ccc;
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 20px;
+            transition: all 0.2s ease;
+        }
+
+        .file-upload-area:hover {
+            border-color: var(--primary-color);
+            background-color: rgba(67, 97, 238, 0.05);
+        }
+
+        .file-upload-area.dragover {
+            border-color: var(--primary-color);
+            background-color: rgba(67, 97, 238, 0.1);
+        }
+
+        .file-upload-area i {
+            font-size: 3rem;
+            color: #ccc;
+            margin-bottom: 15px;
+        }
+
+        .file-upload-area h5 {
+            margin-bottom: 10px;
+            color: var(--dark-color);
+        }
+
+        .file-upload-area p {
+            color: #6c757d;
+            margin-bottom: 0;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .mobile-menu-toggle {
+            display: none;
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1001;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 10px 15px;
+            font-size: 1.2rem;
+        }
+
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 2000;
+        }
+
+        .custom-toast {
+            min-width: 300px;
+        }
+
+        .custom-toast .toast-header {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .progress {
+            height: 8px;
+            border-radius: 4px;
+            background-color: #f0f0f0;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            border-radius: 4px;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .mobile-menu-toggle {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Mobile Menu Toggle -->
+    <button class="mobile-menu-toggle" id="mobileMenuToggle">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h3><i class="fas fa-graduation-cap"></i> EduPredict</h3>
+            <p>Student Performance System</p>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="#" class="nav-link active" data-tab="dashboard">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="#" class="nav-link" data-tab="train">
+                <i class="fas fa-brain"></i>
+                <span>Train Model</span>
+            </a>
+            <a href="#" class="nav-link" data-tab="predict">
+                <i class="fas fa-chart-line"></i>
+                <span>Predict Performance</span>
+            </a>
+            <a href="#" class="nav-link" data-tab="visualize">
+                <i class="fas fa-chart-pie"></i>
+                <span>Visualize Data</span>
+            </a>
+            <a href="#" class="nav-link" data-tab="suggestions">
+                <i class="fas fa-lightbulb"></i>
+                <span>Suggestions</span>
+            </a>
+            <a href="#" class="nav-link" data-tab="settings">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </a>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Top Header -->
+        <div class="top-header">
+            <h1>Dashboard</h1>
+            <div class="user-info">
+                <span class="me-2">Welcome, Professor</span>
+                <img src="https://picsum.photos/seed/user123/40/40.jpg" alt="User">
+            </div>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active">
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card stat-card">
+                        <i class="fas fa-brain"></i>
+                        <h3 id="modelsCount">0</h3>
+                        <p>Trained Models</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card stat-card">
+                        <i class="fas fa-users"></i>
+                        <h3 id="studentsCount">0</h3>
+                        <p>Students Analyzed</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card stat-card">
+                        <i class="fas fa-chart-line"></i>
+                        <h3 id="avgPerformance">0%</h3>
+                        <p>Average Performance</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card stat-card">
+                        <i class="fas fa-arrow-up"></i>
+                        <h3 id="improvementRate">0%</h3>
+                        <p>Improvement Rate</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>Performance Distribution</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container">
+                                <canvas id="performanceChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>Recent Models</h5>
+                        </div>
+                        <div class="card-body" id="recentModels">
+                            <p class="text-muted">No models trained yet.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Train Model Tab -->
+        <div id="train" class="tab-content">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>Train New Model</h5>
+                        </div>
+                        <div class="card-body">
+                            <form id="trainModelForm">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="modelName" class="form-label">Model Name</label>
+                                        <input type="text" class="form-control" id="modelName" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="algorithm" class="form-label">Algorithm</label>
+                                        <select class="form-select" id="algorithm" required>
+                                            <option value="" selected disabled>Select Algorithm</option>
+                                            <option value="random-forest">Random Forest</option>
+                                            <option value="svm">Support Vector Machine</option>
+                                            <option value="neural-network">Neural Network</option>
+                                            <option value="gradient-boosting">Gradient Boosting</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="dataset" class="form-label">Upload Dataset</label>
+                                    <div class="file-upload-area" id="fileUploadArea">
+                                        <i class="fas fa-cloud-upload-alt"></i>
+                                        <h5>Drag & Drop File Here</h5>
+                                        <p>or click to browse</p>
+                                        <input type="file" id="dataset" class="d-none" accept=".csv,.xlsx">
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="testSize" class="form-label">Test Size (%)</label>
+                                        <input type="number" class="form-control" id="testSize" min="10" max="50" value="20" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="features" class="form-label">Select Features</label>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="feature1" checked>
+                                            <label class="form-check-label" for="feature1">Previous Grades</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="feature2" checked>
+                                            <label class="form-check-label" for="feature2">Attendance</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="feature3" checked>
+                                            <label class="form-check-label" for="feature3">Study Hours</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <button type="button" class="btn btn-secondary" onclick="loadDemoData()">Load Demo Data</button>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-play me-2"></i>Start Training
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-4">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>Trained Models</h5>
+                        </div>
+                        <div class="card-body" id="modelsList">
+                            <p class="text-muted">No models trained yet.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Predict Performance Tab -->
+        <div id="predict" class="tab-content">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>Predict Student Performance</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row mb-4">
+                                <div class="col-md-6">
+                                    <label for="modelSelect" class="form-label">Select Model</label>
+                                    <select class="form-select" id="modelSelect" onchange="updateInputFields()">
+                                        <option value="" selected disabled>No models available</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div id="noModelMessage" class="alert alert-info">
+                                <i class="fas fa-info-circle me-2"></i>
+                                Please train a model first or load demo data to start predicting.
+                            </div>
+
+                            <form id="predictForm" style="display: none;">
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label for="studentName" class="form-label">Student Name</label>
+                                        <input type="text" class="form-control" id="studentName" name="studentName" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="studentId" class="form-label">Student ID</label>
+                                        <input type="text" class="form-control" id="studentId" name="studentId" required>
+                                    </div>
+                                </div>
+
+                                <h6 class="mb-3">Student Information</h6>
+                                <div class="row" id="singleInputFields">
+                                    <!-- Input fields will be dynamically generated here -->
+                                </div>
+
+                                <div class="mt-4">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-chart-line me-2"></i>Predict Performance
+                                    </button>
+                                </div>
+                            </form>
+
+                            <div id="predictionResults" class="mt-4" style="display: none;">
+                                <h5>Prediction Results</h5>
+                                <div id="resultsContent">
+                                    <!-- Results will be displayed here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-4">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>Batch Prediction</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label for="modelSelectBatch" class="form-label">Select Model</label>
+                                    <select class="form-select" id="modelSelectBatch">
+                                        <option value="" selected disabled>No models available</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div id="batchDataUpload">
+                                <div class="file-upload-area" id="batchFileUploadArea">
+                                    <i class="fas fa-file-upload"></i>
+                                    <h5>Upload Student Data</h5>
+                                    <p>CSV file with student information</p>
+                                    <input type="file" id="batchDataset" class="d-none" accept=".csv">
+                                </div>
+                            </div>
+
+                            <div id="batchDataPreview" style="display: none;">
+                                <h6>Uploaded Data Preview</h6>
+                                <div class="table-responsive">
+                                    <table class="table table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>Name</th>
+                                                <th>ID</th>
+                                                <th>SGPA</th>
+                                                <th>Attendance</th>
+                                                <th>Study Hours</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="batchDataPreviewBody">
+                                            <!-- Preview data will be shown here -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="mt-3">
+                                    <button type="button" class="btn btn-primary" onclick="predictBatch()">
+                                        <i class="fas fa-chart-line me-2"></i>Predict All Students
+                                    </button>
+                                    <button type="button" class="btn btn-secondary ms-2" onclick="resetBatchUpload()">
+                                        <i class="fas fa-redo me-2"></i>Upload Different File
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Visualize Data Tab -->
+        <div id="visualize" class="tab-content">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>Data Visualization</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row mb-4">
+                                <div class="col-md-6">
+                                    <label for="visualizationModelSelect" class="form-label">Select Model</label>
+                                    <select class="form-select" id="visualizationModelSelect" onchange="updateVisualization()">
+                                        <option value="" selected disabled>No models available</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h6>Performance Distribution</h6>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="chart-container">
+                                                <canvas id="vizPerformanceChart"></canvas>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h6>Feature Importance</h6>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="chart-container">
+                                                <canvas id="vizFeatureChart"></canvas>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row mt-4">
+                                <div class="col-md-12">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h6>Performance Comparison</h6>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="chart-container">
+                                                <canvas id="vizComparisonChart"></canvas>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Suggestions Tab -->
+        <div id="suggestions" class="tab-content">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>Performance Suggestions</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row mb-4">
+                                <div class="col-md-6">
+                                    <label for="studentSelect" class="form-label">Select Student</label>
+                                    <select class="form-select" id="studentSelect">
+                                        <option value="" selected disabled>No students available. Predict performance first.</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 d-flex align-items-end">
+                                    <button type="button" class="btn btn-primary" onclick="generateSuggestions()">
+                                        <i class="fas fa-lightbulb me-2"></i>Generate Suggestions
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div id="suggestionsResults" style="display: none;">
+                                <div class="row mb-4">
+                                    <div class="col-md-12">
+                                        <div class="card bg-light">
+                                            <div class="card-body">
+                                                <h5>Overall Performance Score</h5>
+                                                <div class="d-flex align-items-center">
+                                                    <h2 id="overallPerformanceScore" class="me-3">0%</h2>
+                                                    <div class="progress flex-grow-1" style="height: 25px;">
+                                                        <div id="overallPerformanceBar" class="progress-bar" role="progressbar" style="width: 0%"></div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row mb-4">
+                                    <div class="col-md-12">
+                                        <div class="card">
+                                            <div class="card-header">
+                                                <h6>Performance Breakdown</h6>
+                                            </div>
+                                            <div class="card-body" id="performanceBreakdown">
+                                                <!-- Breakdown will be shown here -->
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <div class="card">
+                                            <div class="card-header">
+                                                <h6>Personalized Suggestions</h6>
+                                            </div>
+                                            <div class="card-body" id="suggestionsList">
+                                                <!-- Suggestions will be shown here -->
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row mt-4">
+                                    <div class="col-md-12">
+                                        <button type="button" class="btn btn-secondary" onclick="downloadSuggestions()">
+                                            <i class="fas fa-download me-2"></i>Download Suggestions
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Tab -->
+        <div id="settings" class="tab-content">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>Settings</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h6>Data Management</h6>
+                                    <div class="d-grid gap-2">
+                                        <button type="button" class="btn btn-outline-primary" onclick="downloadResults()">
+                                            <i class="fas fa-download me-2"></i>Download All Results
+                                        </button>
+                                        <button type="button" class="btn btn-outline-danger" onclick="clearStorage()">
+                                            <i class="fas fa-trash me-2"></i>Clear All Data
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6>Help & Support</h6>
+                                    <div class="d-grid gap-2">
+                                        <button type="button" class="btn btn-outline-info" onclick="showHelp()">
+                                            <i class="fas fa-question-circle me-2"></i>View Help
+                                        </button>
+                                        <button type="button" class="btn btn-outline-secondary" onclick="loadDemoData()">
+                                            <i class="fas fa-database me-2"></i>Load Demo Data
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container"></div>
+
+    <!-- Help Modal -->
+    <div class="modal fade" id="helpModal" tabindex="-1" aria-labelledby="helpModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="helpModalLabel">How to Use EduPredict</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <h6>Getting Started</h6>
+                    <ol>
+                        <li>Click "Load Demo Data" to see the system in action with sample data</li>
+                        <li>Or train your own model by uploading a dataset</li>
+                        <li>Use the trained model to predict student performance</li>
+                        <li>View visualizations and get personalized suggestions</li>
+                    </ol>
+                    
+                    <h6 class="mt-3">Training a Model</h6>
+                    <ul>
+                        <li>Enter a model name and select an algorithm</li>
+                        <li>Upload a CSV file with student data (columns: name, id, sgpa, attendance, study_hours, assignments, participation)</li>
+                        <li>Select features to include in the model</li>
+                        <li>Click "Start Training" to begin</li>
+                    </ul>
+                    
+                    <h6 class="mt-3">Making Predictions</h6>
+                    <ul>
+                        <li>Select a trained model</li>
+                        <li>Enter student information or upload a batch file</li>
+                        <li>Click "Predict Performance" to get results</li>
+                    </ul>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Application state
+        const app = {
+            models: [],
+            predictions: [],
+            currentModel: null,
+            batchData: null,
+            charts: {}
+        };
+
+        // Initialize application
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load data from localStorage
+            loadAppData();
+            
+            // Initialize UI
+            updateModelsList();
+            updateModelSelects();
+            updateStudentSelect();
+            updateDashboard();
+            
+            // Initialize charts
+            initializeCharts();
+            
+            // Auto-load demo data on first visit
+            if (app.models.length === 0) {
+                setTimeout(() => {
+                    loadDemoData();
+                }, 1000);
+            }
+            
+            // Set up event listeners
+            setupEventListeners();
+        });
+
+        // Set up event listeners
+        function setupEventListeners() {
+            // Navigation
+            document.querySelectorAll('.sidebar-nav .nav-link').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const tabName = this.getAttribute('data-tab');
+                    showTab(tabName);
+                });
+            });
+            
+            // Mobile menu toggle
+            document.getElementById('mobileMenuToggle').addEventListener('click', toggleSidebar);
+            
+            // File upload areas
+            const fileUploadArea = document.getElementById('fileUploadArea');
+            const datasetInput = document.getElementById('dataset');
+            
+            fileUploadArea.addEventListener('click', () => datasetInput.click());
+            
+            fileUploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                fileUploadArea.classList.add('dragover');
+            });
+            
+            fileUploadArea.addEventListener('dragleave', () => {
+                fileUploadArea.classList.remove('dragover');
+            });
+            
+            fileUploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                fileUploadArea.classList.remove('dragover');
+                
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    datasetInput.files = files;
+                    handleFileUpload(files[0]);
+                }
+            });
+            
+            datasetInput.addEventListener('change', (e) => {
+                if (e.target.files.length > 0) {
+                    handleFileUpload(e.target.files[0]);
+                }
+            });
+            
+            // Batch file upload
+            const batchFileUploadArea = document.getElementById('batchFileUploadArea');
+            const batchDatasetInput = document.getElementById('batchDataset');
+            
+            batchFileUploadArea.addEventListener('click', () => batchDatasetInput.click());
+            
+            batchFileUploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                batchFileUploadArea.classList.add('dragover');
+            });
+            
+            batchFileUploadArea.addEventListener('dragleave', () => {
+                batchFileUploadArea.classList.remove('dragover');
+            });
+            
+            batchFileUploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                batchFileUploadArea.classList.remove('dragover');
+                
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    batchDatasetInput.files = files;
+                    handleBatchFileUpload(files[0]);
+                }
+            });
+            
+            batchDatasetInput.addEventListener('change', (e) => {
+                if (e.target.files.length > 0) {
+                    handleBatchFileUpload(e.target.files[0]);
+                }
+            });
+            
+            // Form submissions
+            document.getElementById('trainModelForm').addEventListener('submit', trainModel);
+            document.getElementById('predictForm').addEventListener('submit', predictSingle);
+        }
+
+        // Load demo data
+        function loadDemoData() {
+            // Create demo model
+            const demoModel = {
+                id: 'model_demo_' + Date.now(),
+                name: 'Demo Performance Model',
+                algorithm: 'Random Forest',
+                accuracy: 85.2,
+                features: ['sgpa', 'attendance', 'study_hours', 'assignments', 'participation'],
+                createdAt: new Date().toISOString()
+            };
+            
+            app.models.push(demoModel);
+            
+            // Create demo predictions
+            const demoStudents = [
+                { name: 'Alice Johnson', id: 'STU001', sgpa: 8.5, attendance: 92, study_hours: 6, assignments: 88, participation: 85 },
+                { name: 'Bob Smith', id: 'STU002', sgpa: 7.2, attendance: 78, study_hours: 4, assignments: 75, participation: 70 },
+                { name: 'Charlie Davis', id: 'STU003', sgpa: 9.1, attendance: 95, study_hours: 8, assignments: 92, participation: 90 },
+                { name: 'Diana Wilson', id: 'STU004', sgpa: 6.8, attendance: 85, study_hours: 5, assignments: 80, participation: 75 },
+                { name: 'Eva Brown', id: 'STU005', sgpa: 8.9, attendance: 90, study_hours: 7, assignments: 95, participation: 88 }
+            ];
+            
+            demoStudents.forEach(student => {
+                const performance = simulatePrediction(student);
+                const prediction = {
+                    id: 'pred_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9),
+                    studentName: student.name,
+                    studentId: student.id,
+                    modelId: demoModel.id,
+                    modelName: demoModel.name,
+                    features: student,
+                    performance,
+                    timestamp: new Date().toISOString()
+                };
+                app.predictions.push(prediction);
+            });
+            
+            // Save and update UI
+            saveAppData();
+            updateModelsList();
+            updateModelSelects();
+            updateStudentSelect();
+            updateDashboard();
+            
+            showToast('Demo data loaded successfully! You can now start predicting.', 'success');
+        }
+
+        // Handle file upload
+        function handleFileUpload(file) {
+            // In a real app, this would parse the file
+            // For demo purposes, we'll simulate file upload
+            showToast(`File "${file.name}" uploaded successfully!`, 'success');
+        }
+
+        // Handle batch file upload
+        function handleBatchFileUpload(file) {
+            // In a real app, this would parse the CSV file
+            // For demo purposes, we'll create sample data
+            app.batchData = [
+                { name: 'Frank Miller', id: 'STU006', sgpa: 7.5, attendance: 80, study_hours: 5, assignments: 82, participation: 78 },
+                { name: 'Grace Lee', id: 'STU007', sgpa: 8.8, attendance: 93, study_hours: 7, assignments: 90, participation: 87 },
+                { name: 'Henry Taylor', id: 'STU008', sgpa: 6.5, attendance: 75, study_hours: 4, assignments: 70, participation: 68 }
+            ];
+            
+            // Show preview
+            const previewBody = document.getElementById('batchDataPreviewBody');
+            previewBody.innerHTML = '';
+            
+            app.batchData.forEach(student => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${student.name}</td>
+                    <td>${student.id}</td>
+                    <td>${student.sgpa}</td>
+                    <td>${student.attendance}%</td>
+                    <td>${student.study_hours}</td>
+                `;
+                previewBody.appendChild(row);
+            });
+            
+            document.getElementById('batchDataUpload').style.display = 'none';
+            document.getElementById('batchDataPreview').style.display = 'block';
+            
+            showToast(`Batch data loaded: ${app.batchData.length} students`, 'success');
+        }
+
+        // Reset batch upload
+        function resetBatchUpload() {
+            document.getElementById('batchDataPreview').style.display = 'none';
+            document.getElementById('batchDataUpload').style.display = 'block';
+            document.getElementById('batchDataset').value = '';
+            app.batchData = null;
+        }
+
+        // Train model
+        function trainModel(e) {
+            e.preventDefault();
+            
+            const modelName = document.getElementById('modelName').value;
+            const algorithm = document.getElementById('algorithm').value;
+            
+            // Get selected features
+            const features = [];
+            if (document.getElementById('feature1').checked) features.push('sgpa');
+            if (document.getElementById('feature2').checked) features.push('attendance');
+            if (document.getElementById('feature3').checked) features.push('study_hours');
+            
+            // Create new model
+            const newModel = {
+                id: 'model_' + Date.now(),
+                name: modelName,
+                algorithm: algorithm,
+                accuracy: 75 + Math.random() * 20, // Simulated accuracy
+                features: features,
+                createdAt: new Date().toISOString()
+            };
+            
+            app.models.push(newModel);
+            saveAppData();
+            
+            // Update UI
+            updateModelsList();
+            updateModelSelects();
+            
+            // Reset form
+            e.target.reset();
+            
+            showToast(`Model "${modelName}" trained successfully with ${newModel.accuracy.toFixed(1)}% accuracy!`, 'success');
+        }
+
+        // Load app data from localStorage
+        function loadAppData() {
+            const savedData = localStorage.getItem('edupredict_data');
+            if (savedData) {
+                const data = JSON.parse(savedData);
+                app.models = data.models || [];
+                app.predictions = data.predictions || [];
+            }
+        }
+
+        // Save app data to localStorage
+        function saveAppData() {
+            const data = {
+                models: app.models,
+                predictions: app.predictions
+            };
+            localStorage.setItem('edupredict_data', JSON.stringify(data));
+        }
+
+        // Update models list
+        function updateModelsList() {
+            const modelsList = document.getElementById('modelsList');
+            
+            if (app.models.length === 0) {
+                modelsList.innerHTML = '<p class="text-muted">No models trained yet.</p>';
+                return;
+            }
+            
+            modelsList.innerHTML = '';
+            
+            app.models.forEach(model => {
+                const modelCard = document.createElement('div');
+                modelCard.className = 'model-card';
+                modelCard.innerHTML = `
+                    <h5>${model.name}</h5>
+                    <div class="model-info">
+                        <span>Algorithm: ${model.algorithm}</span>
+                        <span>Accuracy: ${model.accuracy.toFixed(1)}%</span>
+                    </div>
+                    <div class="model-info">
+                        <span>Features: ${model.features.length}</span>
+                        <span>Created: ${new Date(model.createdAt).toLocaleDateString()}</span>
+                    </div>
+                    <div class="model-actions">
+                        <button class="btn btn-sm btn-primary" onclick="useModel('${model.id}')">
+                            <i class="fas fa-play"></i> Use
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="deleteModel('${model.id}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+                modelsList.appendChild(modelCard);
+            });
+        }
+
+        // Update model selects
+        function updateModelSelects() {
+            const modelSelect = document.getElementById('modelSelect');
+            const batchModelSelect = document.getElementById('modelSelectBatch');
+            const visualizationModelSelect = document.getElementById('visualizationModelSelect');
+            
+            // Clear existing options
+            [modelSelect, batchModelSelect, visualizationModelSelect].forEach(select => {
+                select.innerHTML = '<option value="" selected disabled>No models available</option>';
+            });
+            
+            // Add model options
+            app.models.forEach(model => {
+                [modelSelect, batchModelSelect, visualizationModelSelect].forEach(select => {
+                    const option = document.createElement('option');
+                    option.value = model.id;
+                    option.textContent = model.name;
+                    select.appendChild(option);
+                });
+            });
+        }
+
+        // Use model
+        function useModel(modelId) {
+            showTab('predict');
+            document.getElementById('modelSelect').value = modelId;
+            updateInputFields();
+        }
+
+        // Delete model
+        function deleteModel(modelId) {
+            if (confirm('Are you sure you want to delete this model?')) {
+                app.models = app.models.filter(model => model.id !== modelId);
+                saveAppData();
+                updateModelsList();
+                updateModelSelects();
+                showToast('Model deleted successfully.', 'success');
+            }
+        }
+
+        // Update input fields based on selected model
+        function updateInputFields() {
+            const modelId = document.getElementById('modelSelect').value;
+            
+            if (!modelId) {
+                document.getElementById('singleInputFields').innerHTML = '';
+                document.getElementById('noModelMessage').style.display = 'block';
+                document.getElementById('predictForm').style.display = 'none';
+                return;
+            }
+            
+            const model = app.models.find(m => m.id === modelId);
+            if (!model) return;
+            
+            app.currentModel = model;
+            
+            // Hide no model message and show form
+            document.getElementById('noModelMessage').style.display = 'none';
+            document.getElementById('predictForm').style.display = 'block';
+            
+            // Generate input fields for each feature
+            const fieldsContainer = document.getElementById('singleInputFields');
+            fieldsContainer.innerHTML = '';
+            
+            model.features.forEach(feature => {
+                const formGroup = document.createElement('div');
+                formGroup.className = 'col-md-6 mb-3';
+                
+                const label = document.createElement('label');
+                label.className = 'form-label';
+                label.setAttribute('for', feature);
+                label.textContent = feature.charAt(0).toUpperCase() + feature.slice(1).replace('_', ' ');
+                
+                const input = document.createElement('input');
+                input.type = 'number';
+                input.className = 'form-control';
+                input.id = feature;
+                input.name = feature;
+                input.step = '0.01';
+                input.required = true;
+                
+                // Set appropriate min/max based on feature type
+                if (feature === 'attendance') {
+                    input.min = '0';
+                    input.max = '100';
+                    input.placeholder = '0-100';
+                } else if (feature === 'sgpa' || feature === 'cgpa') {
+                    input.min = '0';
+                    input.max = '10';
+                    input.placeholder = '0-10';
+                } else {
+                    input.min = '0';
+                    input.max = '100';
+                    input.placeholder = '0-100';
+                }
+                
+                formGroup.appendChild(label);
+                formGroup.appendChild(input);
+                fieldsContainer.appendChild(formGroup);
+            });
+        }
+
+        // Predict single student performance
+        function predictSingle(e) {
+            e.preventDefault();
+            
+            if (!app.currentModel) {
+                showToast('Please select a model first.', 'warning');
+                return;
+            }
+            
+            // Get form data
+            const formData = new FormData(e.target);
+            const studentName = formData.get('studentName');
+            const studentId = formData.get('studentId');
+            
+            // Get feature values
+            const featureValues = {};
+            app.currentModel.features.forEach(feature => {
+                featureValues[feature] = parseFloat(document.getElementById(feature).value);
+            });
+            
+            // Simulate prediction
+            const performance = simulatePrediction(featureValues);
+            
+            // Create prediction result
+            const prediction = {
+                id: 'pred_' + Date.now(),
+                studentName,
+                studentId,
+                modelId: app.currentModel.id,
+                modelName: app.currentModel.name,
+                features: featureValues,
+                performance,
+                timestamp: new Date().toISOString()
+            };
+            
+            app.predictions.push(prediction);
+            saveAppData();
+            updateStudentSelect();
+            
+            // Display results
+            displayPredictionResults([prediction]);
+            
+            // Reset form
+            e.target.reset();
+            document.getElementById('singleInputFields').innerHTML = '';
+            document.getElementById('predictForm').style.display = 'none';
+            document.getElementById('noModelMessage').style.display = 'block';
+            
+            showToast('Performance predicted successfully!', 'success');
+        }
+
+        // Predict batch performance
+        function predictBatch() {
+            const modelId = document.getElementById('modelSelectBatch').value;
+            
+            if (!modelId) {
+                showToast('Please select a model first.', 'warning');
+                return;
+            }
+            
+            if (!app.batchData || app.batchData.length === 0) {
+                showToast('Please upload student data first.', 'warning');
+                return;
+            }
+            
+            const model = app.models.find(m => m.id === modelId);
+            if (!model) return;
+            
+            // Process batch data
+            const predictions = [];
+            
+            app.batchData.forEach(student => {
+                // Get feature values
+                const featureValues = {};
+                let hasAllFeatures = true;
+                
+                model.features.forEach(feature => {
+                    if (student[feature] !== undefined && student[feature] !== '') {
+                        featureValues[feature] = parseFloat(student[feature]);
+                    } else {
+                        hasAllFeatures = false;
+                    }
+                });
+                
+                if (hasAllFeatures) {
+                    // Simulate prediction
+                    const performance = simulatePrediction(featureValues);
+                    
+                    // Create prediction result
+                    const prediction = {
+                        id: 'pred_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9),
+                        studentName: student.name || student.studentName || student.Name || 'Unknown',
+                        studentId: student.id || student.studentId || student.ID || 'Unknown',
+                        modelId: model.id,
+                        modelName: model.name,
+                        features: featureValues,
+                        performance,
+                        timestamp: new Date().toISOString()
+                    };
+                    
+                    predictions.push(prediction);
+                    app.predictions.push(prediction);
+                }
+            });
+            
+            if (predictions.length === 0) {
+                showToast('No valid student data found. Please check your file format.', 'danger');
+                return;
+            }
+            
+            saveAppData();
+            updateStudentSelect();
+            
+            // Display results
+            displayPredictionResults(predictions);
+            
+            // Reset UI
+            document.getElementById('batchDataPreview').style.display = 'none';
+            document.getElementById('batchDataUpload').style.display = 'block';
+            
+            showToast(`Predicted performance for ${predictions.length} students!`, 'success');
+        }
+
+        // Simulate prediction (in a real app, this would use the actual ML model)
+        function simulatePrediction(featureValues) {
+            // Simple weighted sum simulation
+            let score = 0;
+            let weight = 0;
+            
+            Object.entries(featureValues).forEach(([feature, value]) => {
+                if (feature === 'sgpa' || feature === 'cgpa') {
+                    score += value * 10; // Scale SGPA/CGPA to 0-100
+                    weight += 10;
+                } else if (feature === 'attendance') {
+                    score += value * 0.3; // Attendance is important but not everything
+                    weight += 0.3;
+                } else {
+                    score += value * 0.7; // Other scores
+                    weight += 0.7;
+                }
+            });
+            
+            // Normalize to 0-100 and add some randomness
+            let performance = (score / weight) + (Math.random() * 10 - 5);
+            performance = Math.max(0, Math.min(100, performance));
+            
+            return {
+                overall: performance,
+                breakdown: {
+                    academic: performance * 0.7 + Math.random() * 10 - 5,
+                    attendance: featureValues.attendance || 75 + Math.random() * 20,
+                    participation: featureValues.participation || 70 + Math.random() * 20,
+                    assignments: featureValues.assignment || featureValues.assignments || 75 + Math.random() * 15
+                }
+            };
+        }
+
+        // Display prediction results
+        function displayPredictionResults(predictions) {
+            const resultsContainer = document.getElementById('predictionResults');
+            const resultsContent = document.getElementById('resultsContent');
+            
+            resultsContainer.style.display = 'block';
+            
+            if (predictions.length === 1) {
+                // Single student result
+                const prediction = predictions[0];
+                const performance = prediction.performance.overall;
+                
+                let performanceClass = 'low-performance';
+                let performanceLabel = 'Low';
+                
+                if (performance >= 70) {
+                    performanceClass = 'high-performance';
+                    performanceLabel = 'High';
+                } else if (performance >= 40) {
+                    performanceClass = 'medium-performance';
+                    performanceLabel = 'Medium';
+                }
+                
+                resultsContent.innerHTML = `
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Student Information</h6>
+                            <p><strong>Name:</strong> ${prediction.studentName}</p>
+                            <p><strong>ID:</strong> ${prediction.studentId}</p>
+                            <p><strong>Model Used:</strong> ${prediction.modelName}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Predicted Performance</h6>
+                            <div class="d-flex align-items-center mb-2">
+                                <span class="performance-indicator ${performanceClass}"></span>
+                                <span class="h4">${performance.toFixed(1)}% (${performanceLabel})</span>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar ${performanceClass === 'high-performance' ? 'bg-success' : performanceClass === 'medium-performance' ? 'bg-warning' : 'bg-danger'}" role="progressbar" style="width: ${performance}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <h6>Performance Breakdown</h6>
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <div class="text-center">
+                                        <div class="h5">${prediction.performance.breakdown.academic.toFixed(1)}%</div>
+                                        <small>Academic</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="text-center">
+                                        <div class="h5">${prediction.performance.breakdown.attendance.toFixed(1)}%</div>
+                                        <small>Attendance</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="text-center">
+                                        <div class="h5">${prediction.performance.breakdown.participation.toFixed(1)}%</div>
+                                        <small>Participation</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="text-center">
+                                        <div class="h5">${prediction.performance.breakdown.assignments.toFixed(1)}%</div>
+                                        <small>Assignments</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                // Multiple students result
+                let tableHTML = `
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Student Name</th>
+                                    <th>Student ID</th>
+                                    <th>Overall Performance</th>
+                                    <th>Academic</th>
+                                    <th>Attendance</th>
+                                    <th>Participation</th>
+                                    <th>Assignments</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                `;
+                
+                predictions.forEach(prediction => {
+                    const performance = prediction.performance.overall;
+                    let performanceClass = 'low-performance';
+                    
+                    if (performance >= 70) {
+                        performanceClass = 'high-performance';
+                    } else if (performance >= 40) {
+                        performanceClass = 'medium-performance';
+                    }
+                    
+                    tableHTML += `
+                        <tr>
+                            <td>${prediction.studentName}</td>
+                            <td>${prediction.studentId}</td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <span class="performance-indicator ${performanceClass}"></span>
+                                    ${performance.toFixed(1)}%
+                                </div>
+                            </td>
+                            <td>${prediction.performance.breakdown.academic.toFixed(1)}%</td>
+                            <td>${prediction.performance.breakdown.attendance.toFixed(1)}%</td>
+                            <td>${prediction.performance.breakdown.participation.toFixed(1)}%</td>
+                            <td>${prediction.performance.breakdown.assignments.toFixed(1)}%</td>
+                        </tr>
+                    `;
+                });
+                
+                tableHTML += `
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+                
+                resultsContent.innerHTML = tableHTML;
+            }
+        }
+
+        // Update student select
+        function updateStudentSelect() {
+            const studentSelect = document.getElementById('studentSelect');
+            
+            // Clear existing options
+            studentSelect.innerHTML = '<option value="" selected disabled>No students available. Predict performance first.</option>';
+            
+            // Get unique students
+            const students = {};
+            app.predictions.forEach(prediction => {
+                if (!students[prediction.studentId]) {
+                    students[prediction.studentId] = {
+                        name: prediction.studentName,
+                        id: prediction.studentId
+                    };
+                }
+            });
+            
+            // Add student options
+            Object.values(students).forEach(student => {
+                const option = document.createElement('option');
+                option.value = student.id;
+                option.textContent = `${student.name} (${student.id})`;
+                studentSelect.appendChild(option);
+            });
+        }
+
+        // Generate suggestions
+        function generateSuggestions() {
+            const studentId = document.getElementById('studentSelect').value;
+            
+            if (!studentId) {
+                showToast('Please select a student first.', 'warning');
+                return;
+            }
+            
+            // Get the latest prediction for this student
+            const studentPredictions = app.predictions.filter(p => p.studentId === studentId);
+            
+            if (studentPredictions.length === 0) {
+                showToast('No predictions found for this student.', 'warning');
+                return;
+            }
+            
+            // Sort by timestamp and get the latest
+            studentPredictions.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+            const latestPrediction = studentPredictions[0];
+            const performance = latestPrediction.performance.overall;
+            
+            // Update UI
+            document.getElementById('suggestionsResults').style.display = 'block';
+            document.getElementById('overallPerformanceScore').textContent = performance.toFixed(1) + '%';
+            
+            // Update progress bar
+            const progressBar = document.getElementById('overallPerformanceBar');
+            progressBar.style.width = performance + '%';
+            
+            if (performance >= 70) {
+                progressBar.className = 'progress-bar bg-success';
+            } else if (performance >= 40) {
+                progressBar.className = 'progress-bar bg-warning';
+            } else {
+                progressBar.className = 'progress-bar bg-danger';
+            }
+            
+            // Update performance breakdown
+            const breakdownContainer = document.getElementById('performanceBreakdown');
+            breakdownContainer.innerHTML = `
+                <div class="mb-2">
+                    <div class="d-flex justify-content-between">
+                        <span>Academic</span>
+                        <span>${latestPrediction.performance.breakdown.academic.toFixed(1)}%</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar" role="progressbar" style="width: ${latestPrediction.performance.breakdown.academic}%"></div>
+                    </div>
+                </div>
+                <div class="mb-2">
+                    <div class="d-flex justify-content-between">
+                        <span>Attendance</span>
+                        <span>${latestPrediction.performance.breakdown.attendance.toFixed(1)}%</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar" role="progressbar" style="width: ${latestPrediction.performance.breakdown.attendance}%"></div>
+                    </div>
+                </div>
+                <div class="mb-2">
+                    <div class="d-flex justify-content-between">
+                        <span>Participation</span>
+                        <span>${latestPrediction.performance.breakdown.participation.toFixed(1)}%</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar" role="progressbar" style="width: ${latestPrediction.performance.breakdown.participation}%"></div>
+                    </div>
+                </div>
+                <div class="mb-2">
+                    <div class="d-flex justify-content-between">
+                        <span>Assignments</span>
+                        <span>${latestPrediction.performance.breakdown.assignments.toFixed(1)}%</span>
+                    </div>
+                    <div class="progress">
+                        <div class="progress-bar" role="progressbar" style="width: ${latestPrediction.performance.breakdown.assignments}%"></div>
+                    </div>
+                </div>
+            `;
+            
+            // Generate suggestions based on performance
+            const suggestionsContainer = document.getElementById('suggestionsList');
+            let suggestionsHTML = '';
+            
+            if (performance < 40) {
+                suggestionsHTML = `
+                    <div class="suggestion-card">
+                        <h6><i class="fas fa-exclamation-triangle text-danger me-2"></i>Immediate Attention Required</h6>
+                        <p>The student's performance is significantly below expectations. Consider the following actions:</p>
+                        <ul>
+                            <li>Schedule a one-on-one meeting to discuss challenges</li>
+                            <li>Provide additional tutoring resources</li>
+                            <li>Consider adjusting assignment deadlines</li>
+                            <li>Recommend academic support services</li>
+                        </ul>
+                    </div>
+                `;
+            } else if (performance < 70) {
+                suggestionsHTML = `
+                    <div class="suggestion-card">
+                        <h6><i class="fas fa-info-circle text-warning me-2"></i>Room for Improvement</h6>
+                        <p>The student has potential but needs support in specific areas:</p>
+                        <ul>
+                            <li>Provide constructive feedback on recent assignments</li>
+                            <li>Encourage participation in class discussions</li>
+                            <li>Recommend study groups or peer tutoring</li>
+                            <li>Set achievable short-term goals</li>
+                        </ul>
+                    </div>
+                `;
+            } else {
+                suggestionsHTML = `
+                    <div class="suggestion-card">
+                        <h6><i class="fas fa-check-circle text-success me-2"></i>Excellent Performance</h6>
+                        <p>The student is performing well. Consider the following to maintain and enhance their progress:</p>
+                        <ul>
+                            <li>Offer advanced or challenging assignments</li>
+                            <li>Encourage leadership roles in group projects</li>
+                            <li>Recommend extracurricular academic activities</li>
+                            <li>Consider mentorship opportunities for other students</li>
+                        </ul>
+                    </div>
+                `;
+            }
+            
+            // Add specific suggestions based on breakdown
+            if (latestPrediction.performance.breakdown.attendance < 75) {
+                suggestionsHTML += `
+                    <div class="suggestion-card">
+                        <h6><i class="fas fa-calendar-alt text-info me-2"></i>Attendance Improvement</h6>
+                        <p>The student's attendance is below optimal levels. Consider:</p>
+                        <ul>
+                            <li>Discuss reasons for absence with the student</li>
+                            <li>Provide catch-up materials for missed classes</li>
+                            <li>Set up a reminder system for upcoming classes</li>
+                        </ul>
+                    </div>
+                `;
+            }
+            
+            if (latestPrediction.performance.breakdown.participation < 60) {
+                suggestionsHTML += `
+                    <div class="suggestion-card">
+                        <h6><i class="fas fa-users text-info me-2"></i>Increasing Participation</h6>
+                        <p>The student's class participation could be improved. Try:</p>
+                        <ul>
+                            <li>Call on the student in low-pressure situations</li>
+                            <li>Use small group discussions to build confidence</li>
+                            <li>Recognize and praise contributions when made</li>
+                        </ul>
+                    </div>
+                `;
+            }
+            
+            if (latestPrediction.performance.breakdown.assignments < 60) {
+                suggestionsHTML += `
+                    <div class="suggestion-card">
+                        <h6><i class="fas fa-tasks text-info me-2"></i>Assignment Performance</h6>
+                        <p>The student's assignment scores need improvement. Consider:</p>
+                        <ul>
+                            <li>Provide clear rubrics and expectations</li>
+                            <li>Offer draft feedback before final submission</li>
+                            <li>Break down large assignments into smaller milestones</li>
+                        </ul>
+                    </div>
+                `;
+            }
+            
+            suggestionsContainer.innerHTML = suggestionsHTML;
+        }
+
+        // Download results
+        function downloadResults() {
+            if (app.predictions.length === 0) {
+                showToast('No results to download.', 'warning');
+                return;
+            }
+            
+            // Create CSV content
+            let csvContent = 'Student Name,Student ID,Model,Overall Performance,Academic,Attendance,Participation,Assignments,Timestamp\n';
+            
+            app.predictions.forEach(prediction => {
+                csvContent += `${prediction.studentName},${prediction.studentId},${prediction.modelName},${prediction.performance.overall.toFixed(1)}%,${prediction.performance.breakdown.academic.toFixed(1)}%,${prediction.performance.breakdown.attendance.toFixed(1)}%,${prediction.performance.breakdown.participation.toFixed(1)}%,${prediction.performance.breakdown.assignments.toFixed(1)}%,${prediction.timestamp}\n`;
+            });
+            
+            // Create download link
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'student_performance_results.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showToast('Results downloaded successfully!', 'success');
+        }
+
+        // Download suggestions
+        function downloadSuggestions() {
+            const studentId = document.getElementById('studentSelect').value;
+            
+            if (!studentId) {
+                showToast('Please select a student first.', 'warning');
+                return;
+            }
+            
+            // Get the latest prediction for this student
+            const studentPredictions = app.predictions.filter(p => p.studentId === studentId);
+            
+            if (studentPredictions.length === 0) {
+                showToast('No predictions found for this student.', 'warning');
+                return;
+            }
+            
+            // Sort by timestamp and get the latest
+            studentPredictions.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+            const latestPrediction = studentPredictions[0];
+            
+            // Create content
+            let content = `Student Performance Suggestions\n`;
+            content += `=============================\n\n`;
+            content += `Student Name: ${latestPrediction.studentName}\n`;
+            content += `Student ID: ${latestPrediction.studentId}\n`;
+            content += `Date: ${new Date().toLocaleString()}\n\n`;
+            
+            content += `Overall Performance: ${latestPrediction.performance.overall.toFixed(1)}%\n\n`;
+            
+            content += `Performance Breakdown:\n`;
+            content += `- Academic: ${latestPrediction.performance.breakdown.academic.toFixed(1)}%\n`;
+            content += `- Attendance: ${latestPrediction.performance.breakdown.attendance.toFixed(1)}%\n`;
+            content += `- Participation: ${latestPrediction.performance.breakdown.participation.toFixed(1)}%\n`;
+            content += `- Assignments: ${latestPrediction.performance.breakdown.assignments.toFixed(1)}%\n\n`;
+            
+            content += `Suggestions:\n`;
+            content += document.getElementById('suggestionsList').innerText;
+            
+            // Create download link
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${latestPrediction.studentName}_suggestions.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showToast('Suggestions downloaded successfully!', 'success');
+        }
+
+        // Clear storage
+        function clearStorage() {
+            if (confirm('Are you sure you want to clear all data? This action cannot be undone.')) {
+                localStorage.clear();
+                app.models = [];
+                app.predictions = [];
+                app.currentModel = null;
+                
+                updateModelsList();
+                updateModelSelects();
+                updateStudentSelect();
+                updateDashboard();
+                
+                showToast('All data cleared successfully!', 'success');
+            }
+        }
+
+        // Show help modal
+        function showHelp() {
+            const helpModal = new bootstrap.Modal(document.getElementById('helpModal'));
+            helpModal.show();
+        }
+
+        // Show tab
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            
+            // Update navigation
+            document.querySelectorAll('.sidebar .nav-link').forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('data-tab') === tabName) {
+                    link.classList.add('active');
+                }
+            });
+            
+            // Update header title
+            const titles = {
+                dashboard: 'Dashboard',
+                train: 'Train Model',
+                predict: 'Predict Performance',
+                visualize: 'Visualize Data',
+                suggestions: 'Performance Suggestions',
+                settings: 'Settings'
+            };
+            document.querySelector('.top-header h1').textContent = titles[tabName] || 'Dashboard';
+            
+            // Close mobile menu if open
+            document.getElementById('sidebar').classList.remove('active');
+            
+            // Update specific tab content if needed
+            if (tabName === 'visualize') {
+                updateVisualization();
+            }
+        }
+
+        // Update dashboard
+        function updateDashboard() {
+            // Update counts
+            document.getElementById('modelsCount').textContent = app.models.length;
+            document.getElementById('studentsCount').textContent = new Set(app.predictions.map(p => p.studentId)).size;
+            
+            // Calculate average performance
+            if (app.predictions.length > 0) {
+                const avgPerformance = app.predictions.reduce((sum, p) => sum + p.performance.overall, 0) / app.predictions.length;
+                document.getElementById('avgPerformance').textContent = avgPerformance.toFixed(1) + '%';
+                
+                // Calculate improvement rate (simulated)
+                const improvementRate = Math.min(25, Math.max(0, avgPerformance * 0.3));
+                document.getElementById('improvementRate').textContent = improvementRate.toFixed(1) + '%';
+            } else {
+                document.getElementById('avgPerformance').textContent = '0%';
+                document.getElementById('improvementRate').textContent = '0%';
+            }
+            
+            // Update recent models
+            const recentModelsContainer = document.getElementById('recentModels');
+            if (app.models.length === 0) {
+                recentModelsContainer.innerHTML = '<p class="text-muted">No models trained yet.</p>';
+            } else {
+                recentModelsContainer.innerHTML = '';
+                const recentModels = app.models.slice(-3).reverse();
+                
+                recentModels.forEach(model => {
+                    const modelItem = document.createElement('div');
+                    modelItem.className = 'd-flex justify-content-between align-items-center mb-2';
+                    modelItem.innerHTML = `
+                        <div>
+                            <div>${model.name}</div>
+                            <small class="text-muted">${new Date(model.createdAt).toLocaleDateString()}</small>
+                        </div>
+                        <div class="badge bg-success">${model.accuracy.toFixed(1)}%</div>
+                    `;
+                    recentModelsContainer.appendChild(modelItem);
+                });
+            }
+            
+            // Update performance chart
+            updatePerformanceChart();
+        }
+
+        // Initialize charts
+        function initializeCharts() {
+            // Performance distribution chart (dashboard)
+            const ctx1 = document.getElementById('performanceChart').getContext('2d');
+            app.charts.performance = new Chart(ctx1, {
+                type: 'doughnut',
+                data: {
+                    labels: ['High Performance', 'Medium Performance', 'Low Performance'],
+                    datasets: [{
+                        data: [0, 0, 0],
+                        backgroundColor: [
+                            'rgba(6, 255, 165, 0.7)',
+                            'rgba(255, 190, 11, 0.7)',
+                            'rgba(251, 86, 7, 0.7)'
+                        ],
+                        borderColor: [
+                            'rgba(6, 255, 165, 1)',
+                            'rgba(255, 190, 11, 1)',
+                            'rgba(251, 86, 7, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+            
+            // Visualization charts
+            const ctx2 = document.getElementById('vizPerformanceChart').getContext('2d');
+            app.charts.vizPerformance = new Chart(ctx2, {
+                type: 'bar',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Performance Score',
+                        data: [],
+                        backgroundColor: 'rgba(67, 97, 238, 0.7)',
+                        borderColor: 'rgba(67, 97, 238, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100
+                        }
+                    }
+                }
+            });
+            
+            const ctx3 = document.getElementById('vizFeatureChart').getContext('2d');
+            app.charts.vizFeature = new Chart(ctx3, {
+                type: 'radar',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Feature Importance',
+                        data: [],
+                        backgroundColor: 'rgba(247, 37, 133, 0.2)',
+                        borderColor: 'rgba(247, 37, 133, 1)',
+                        pointBackgroundColor: 'rgba(247, 37, 133, 1)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgba(247, 37, 133, 1)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            max: 100
+                        }
+                    }
+                }
+            });
+            
+            const ctx4 = document.getElementById('vizComparisonChart').getContext('2d');
+            app.charts.vizComparison = new Chart(ctx4, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: []
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100
+                        }
+                    }
+                }
+            });
+        }
+
+        // Update performance chart
+        function updatePerformanceChart() {
+            if (!app.charts.performance) return;
+            
+            let high = 0, medium = 0, low = 0;
+            
+            app.predictions.forEach(prediction => {
+                const performance = prediction.performance.overall;
+                if (performance >= 70) {
+                    high++;
+                } else if (performance >= 40) {
+                    medium++;
+                } else {
+                    low++;
+                }
+            });
+            
+            app.charts.performance.data.datasets[0].data = [high, medium, low];
+            app.charts.performance.update();
+        }
+
+        // Update visualization
+        function updateVisualization() {
+            const modelId = document.getElementById('visualizationModelSelect').value;
+            
+            if (!modelId) {
+                return;
+            }
+            
+            const model = app.models.find(m => m.id === modelId);
+            if (!model) return;
+            
+            // Get predictions for this model
+            const modelPredictions = app.predictions.filter(p => p.modelId === modelId);
+            
+            if (modelPredictions.length === 0) {
+                return;
+            }
+            
+            // Update performance distribution chart
+            const labels = modelPredictions.map(p => p.studentName);
+            const data = modelPredictions.map(p => p.performance.overall);
+            
+            app.charts.vizPerformance.data.labels = labels;
+            app.charts.vizPerformance.data.datasets[0].data = data;
+            app.charts.vizPerformance.update();
+            
+            // Update feature importance chart
+            const featureLabels = model.features.map(f => f.charAt(0).toUpperCase() + f.slice(1).replace('_', ' '));
+            const featureData = model.features.map(() => Math.random() * 50 + 50); // Simulated importance
+            
+            app.charts.vizFeature.data.labels = featureLabels;
+            app.charts.vizFeature.data.datasets[0].data = featureData;
+            app.charts.vizFeature.update();
+            
+            // Update comparison chart
+            const datasets = [
+                {
+                    label: 'Overall Performance',
+                    data: modelPredictions.map(p => p.performance.overall),
+                    borderColor: 'rgba(67, 97, 238, 1)',
+                    backgroundColor: 'rgba(67, 97, 238, 0.1)',
+                    tension: 0.4
+                },
+                {
+                    label: 'Academic',
+                    data: modelPredictions.map(p => p.performance.breakdown.academic),
+                    borderColor: 'rgba(247, 37, 133, 1)',
+                    backgroundColor: 'rgba(247, 37, 133, 0.1)',
+                    tension: 0.4
+                },
+                {
+                    label: 'Attendance',
+                    data: modelPredictions.map(p => p.performance.breakdown.attendance),
+                    borderColor: 'rgba(6, 255, 165, 1)',
+                    backgroundColor: 'rgba(6, 255, 165, 0.1)',
+                    tension: 0.4
+                }
+            ];
+            
+            app.charts.vizComparison.data.labels = labels;
+            app.charts.vizComparison.data.datasets = datasets;
+            app.charts.vizComparison.update();
+        }
+
+        // Toggle sidebar for mobile
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+        }
+
+        // Show toast notification
+        function showToast(message, type = 'info') {
+            const toastContainer = document.querySelector('.toast-container');
+            const toastId = 'toast_' + Date.now();
+            
+            const toastHTML = `
+                <div id="${toastId}" class="toast custom-toast" role="alert" aria-live="assertive" aria-atomic="true">
+                    <div class="toast-header bg-${type} text-white">
+                        <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'danger' ? 'exclamation-triangle' : type === 'warning' ? 'exclamation-circle' : 'info-circle'} me-2"></i>
+                        <strong class="me-auto">Notification</strong>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close"></button>
+                    </div>
+                    <div class="toast-body">
+                        ${message}
+                    </div>
+                </div>
+            `;
+            
+            toastContainer.insertAdjacentHTML('beforeend', toastHTML);
+            
+            const toastElement = document.getElementById(toastId);
+            const toast = new bootstrap.Toast(toastElement);
+            toast.show();
+            
+            // Remove toast element after it's hidden
+            toastElement.addEventListener('hidden.bs.toast', function() {
+                toastElement.remove();
+            });
+        }
+    </script>
+</body>
+</html>
